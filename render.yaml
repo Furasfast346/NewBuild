@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: newbuild-intel-demo
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: DB_PATH
+        value: /tmp/newbuild_intel.sqlite3
+      - key: CATALOG_PATH
+        value: /app/data/complexes.csv

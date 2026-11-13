@@ -1,0 +1,20 @@
+services:
+  newbuild-intel:
+    # Docker сам соберёт frontend, установит backend-зависимости и создаст образ.
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: newbuild-intel
+    ports:
+      - "8000:8000"
+    environment:
+      PYTHONUNBUFFERED: "1"
+      DB_PATH: /app/runtime/newbuild_intel.sqlite3
+      CATALOG_PATH: /app/data/complexes.csv
+    volumes:
+      # Именованный volume сохраняет SQLite между обычными пересозданиями контейнера.
+      - newbuild_sqlite:/app/runtime
+    restart: unless-stopped
+
+volumes:
+  newbuild_sqlite:
