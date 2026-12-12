@@ -99,22 +99,22 @@ def build_recommendations(
     candidates = filter_complexes(
         items, city=city, class_name=class_name, property_format=property_format
     )
-    priced: list[tuple[ResidentialComplex, dict, int]] = []
+    priced: list[tuple[dict, int]] = []
     for item in candidates:
         data = to_complex_dict(item)
         estimated_total = round(data["price_rub_m2"] * area_sqm)
-        priced.append((item, data, estimated_total))
+        priced.append((data, estimated_total))
 
-    affordable = [entry for entry in priced if entry[2] <= budget_rub]
-    affordable.sort(key=lambda entry: entry[2])
-    over_budget = [entry for entry in priced if entry[2] > budget_rub]
-    over_budget.sort(key=lambda entry: entry[2] - budget_rub)
+    affordable = [entry for entry in priced if entry[1] <= budget_rub]
+    affordable.sort(key=lambda entry: entry[1])
+    over_budget = [entry for entry in priced if entry[1] > budget_rub]
+    over_budget.sort(key=lambda entry: entry[1] - budget_rub)
 
     # Не показываем только один объект, если бюджет не позволяет найти три.
     # Ближайшие превышения явно помечаются в поле within_budget.
     selected = (affordable + over_budget)[:limit]
     results = []
-    for _item, data, estimated_total in selected:
+    for data, estimated_total in selected:
         difference = budget_rub - estimated_total
         results.append({
             "complex": data,

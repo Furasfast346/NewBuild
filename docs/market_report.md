@@ -28,11 +28,7 @@
 | Санкт-Петербург | Imperial Club | [Setl Group](https://setlgroup.ru/projects/imperial-club) | [Василеостровский район — Масляный канал](https://setlgroup.ru/projects/imperial-club) | [Премиум](https://setlgroup.ru/projects/imperial-club) | [738 769 ₽/м²](https://setlgroup.ru/projects/imperial-club) | [Сдан (III кв. 2026)](https://setlgroup.ru/projects/imperial-club) | [Официальный лот застройщика: 28 450 000 ₽ за 38,51 м² = 738 769 ₽/м²](https://setlgroup.ru/projects/imperial-club) | [цена](https://setlgroup.ru/projects/imperial-club) · [карточка ЖК](https://setlgroup.ru/projects/imperial-club) · [класс](https://setlgroup.ru/projects/imperial-club) |
 | Санкт-Петербург | GloraX Premium Василеостровский | [GloraX](https://glorax.com/projects/glorax-premium-vasileostrovsky) | [Василеостровский район — улица Челюскина](https://glorax.com/projects/glorax-premium-vasileostrovsky) | [Премиум](https://glorax.com/projects/glorax-premium-vasileostrovsky) | [505 866 ₽/м²](https://glorax.com/flats/417) | [Сдан (IV кв. 2024)](https://glorax.com/projects/glorax-premium-vasileostrovsky) | [Официальный лот: 70 719 999 ₽ за 139,8 м² = 505 866 ₽/м²](https://glorax.com/flats/417) | [цена](https://glorax.com/flats/417) · [карточка ЖК](https://glorax.com/projects/glorax-premium-vasileostrovsky) · [класс](https://glorax.com/projects/glorax-premium-vasileostrovsky) |
 
-## График цен
-
-![Ценовые ориентиры по 15 проектам](../assets/price_by_project.png)
-
-График показывает цену за квадратный метр по каждому проекту. Он намеренно не показывает только средние значения городов: так заметен разброс внутри каждого рынка.
+В этом отчёте сохранён срез за 12 ноября. [Каталог приложения](../data/complexes.csv) обновлён 13 ноября и включает другой состав объектов. [График в README](../README.md) построен по обновлённому CSV.
 
 ## 5 выводов
 
@@ -54,4 +50,4 @@
 
 ## Методика и ограничения
 
-Подробные правила расчёта цены и ограничения исследования описаны в [методике](methodology.md). Полная таблица с техническими полями и тремя ссылками на каждый ЖК находится в `data/complexes.csv` и в Excel-файле `NewBuild_Intel_Research.xlsx`.
+Подробные правила расчёта цены и ограничения исследования описаны в [методике](methodology.md). Ссылки на источники этого среза находятся в таблице выше.

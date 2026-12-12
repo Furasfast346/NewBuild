@@ -130,9 +130,7 @@ def get_stats(db: Session = Depends(get_db)):
     items = get_complexes(db)
     city_data = city_analytics(items)
     dates = [
-        latest_price(item).checked_on
-        for item in items
-        if latest_price(item) is not None
+        price.checked_on for item in items if (price := latest_price(item)) is not None
     ]
     return {
         "total_complexes": len(items),
@@ -153,11 +151,12 @@ def recommend_complexes(
     db: Session = Depends(get_db),
 ):
     """Подбирает проекты по городу, бюджету, площади и необязательным фильтрам."""
-    known_cities = {item.city for item in get_complexes(db)}
+    items = get_complexes(db)
+    known_cities = {item.city for item in items}
     if city not in known_cities:
         raise HTTPException(status_code=422, detail=f"Город не найден. Доступны: {', '.join(sorted(known_cities))}")
     return build_recommendations(
-        get_complexes(db), city=city, budget_rub=budget_rub,
+        items, city=city, budget_rub=budget_rub,
         area_sqm=area_sqm, class_name=class_name,
         property_format=property_format, limit=limit,
     )
