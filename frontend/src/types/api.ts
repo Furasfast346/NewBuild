@@ -63,3 +63,11 @@ export interface PriceObservation {
   checked_on: string
   is_current: boolean
 }
+
+
+export interface CompareResponse {
+  budget_rub: number
+  area_sqm: number
+  results: Recommendation[]
+  cheapest_id: number
+}

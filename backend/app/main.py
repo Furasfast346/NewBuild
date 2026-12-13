@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.config import APP_NAME, APP_VERSION, PROJECT_ROOT
 from app.database import get_db
 from app.models import PriceObservation, ResidentialComplex
-from app.schemas import ComplexOut, PriceObservationOut, RecommendationResult, StatsOut
+from app.schemas import CompareQuery, CompareResult, ComplexOut, PriceObservationOut, RecommendationResult, StatsOut
 from app.seed import initialize_database
 from app.services import (
     build_recommendations,
@@ -193,6 +193,33 @@ def export_catalog_csv(db: Session = Depends(get_db)):
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": "attachment; filename=newbuild_intel_catalog.csv"},
     )
+
+
+@app.post("/api/compare", response_model=CompareResult, tags=["Подбор"])
+def compare_complexes(query: CompareQuery, db: Session = Depends(get_db)):
+    """Сравнивает выбранные ЖК при одинаковой площади и бюджете."""
+    by_id = {item.id: item for item in get_complexes(db)}
+    missing = [item_id for item_id in query.ids if item_id not in by_id]
+    if missing:
+        raise HTTPException(404, detail=f"ЖК не найдены: {missing}")
+    rows = []
+    for item_id in query.ids:
+        item = to_complex_dict(by_id[item_id])
+        total = round(item["price_rub_m2"] * query.area_sqm)
+        rows.append({
+            "complex": item,
+            "estimated_total_rub": total,
+            "budget_difference_rub": query.budget_rub - total,
+            "within_budget": total <= query.budget_rub,
+            "budget_usage_percent": round(total / query.budget_rub * 100, 1),
+        })
+    cheapest = min(rows, key=lambda row: row["estimated_total_rub"])
+    return {
+        "budget_rub": query.budget_rub,
+        "area_sqm": query.area_sqm,
+        "results": rows,
+        "cheapest_id": cheapest["complex"]["id"],
+    }
 
 
 # Собранный Vite frontend. В режиме разработки React работает на отдельном порту,

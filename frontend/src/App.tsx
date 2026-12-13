@@ -11,13 +11,14 @@ import {
   Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip,
   XAxis, YAxis,
 } from 'recharts'
-import { getComplexes, getPriceHistory, getRecommendations, getStats } from './lib/api'
-import type { Complex, PriceObservation, RecommendationResponse, Stats } from './types/api'
+import { compareComplexes, getComplexes, getPriceHistory, getRecommendations, getStats } from './lib/api'
+import type { CompareResponse, Complex, PriceObservation, RecommendationResponse, Stats } from './types/api'
 
 const NAVIGATION = [
   { id: 'overview', label: 'Обзор рынка', icon: LayoutDashboard },
   { id: 'catalog', label: 'Каталог ЖК', icon: Building2 },
   { id: 'matcher', label: 'Подбор недвижимости', icon: SlidersHorizontal },
+  { id: 'compare', label: 'Сравнение ЖК', icon: BarChart3 },
   { id: 'business', label: 'AI для агентства', icon: Bot },
   { id: 'methodology', label: 'Методика и качество', icon: ShieldCheck },
 ] as const
@@ -96,6 +97,7 @@ function App() {
               {page === 'overview' && <OverviewPage stats={stats} complexes={complexes} onOpenComplex={setSelectedComplex} onNavigate={setPage} />}
               {page === 'catalog' && <CatalogPage complexes={complexes} onOpenComplex={setSelectedComplex} />}
               {page === 'matcher' && <MatcherPage />}
+              {page === 'compare' && <ComparePage complexes={complexes} onOpenComplex={setSelectedComplex} />}
               {page === 'business' && <BusinessPage />}
               {page === 'methodology' && <MethodologyPage stats={stats} />}
             </>
@@ -216,6 +218,63 @@ function ComplexTable({ complexes, onOpen, compact = false }: { complexes: Compl
     </tr>)}
     {complexes.length === 0 && <tr><td colSpan={6}><div className="empty-state">По выбранным фильтрам ничего не найдено.</div></td></tr>}
   </tbody></table></div>
+}
+
+function ComparePage({ complexes, onOpenComplex }: { complexes: Complex[]; onOpenComplex: (item: Complex) => void }) {
+  const [ids, setIds] = useState<number[]>([])
+  const [budget, setBudget] = useState('60000000')
+  const [area, setArea] = useState('50')
+  const [result, setResult] = useState<CompareResponse | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  function toggle(id: number) {
+    setIds(current => current.includes(id) ? current.filter(value => value !== id) : [...current, id])
+    setResult(null)
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    setLoading(true)
+    setError('')
+    setResult(null)
+    try {
+      setResult(await compareComplexes({ ids, budget_rub: Number(budget), area_sqm: Number(area) }))
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Не удалось сравнить объекты')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return <>
+    <PageHeading eyebrow="ПОДБОР" title="Сравнение ЖК" subtitle="Выберите от двух до пяти объектов и сравните их при одинаковой площади и бюджете." />
+    <div className="matcher-layout">
+      <section className="panel matcher-form-panel">
+        <form className="matcher-form" onSubmit={submit}>
+          <div className="form-grid-two">
+            <label className="field-label">Бюджет, ₽<input type="number" min="1" max="1000000000000" required value={budget} disabled={loading} onChange={event => { setBudget(event.target.value); setResult(null) }} /></label>
+            <label className="field-label">Площадь, м²<input type="number" min="1" max="1000" step="0.1" required value={area} disabled={loading} onChange={event => { setArea(event.target.value); setResult(null) }} /></label>
+          </div>
+          <p>Выбрано: {ids.length} из 5</p>
+          {complexes.map(item => <label key={item.id}>
+            <input type="checkbox" checked={ids.includes(item.id)} disabled={loading || (!ids.includes(item.id) && ids.length >= 5)} onChange={() => toggle(item.id)} /> {item.name} · {cityShort(item.city)}
+          </label>)}
+          <button type="submit" className="button button--primary button--wide" disabled={loading || ids.length < 2}>{loading ? 'Сравниваем…' : 'Сравнить'}</button>
+        </form>
+      </section>
+      <section className="panel table-panel">
+        <div className="panel-heading"><div><h2>Сравнение стоимости</h2><p>Ориентировочная стоимость, не цена конкретной квартиры.</p></div></div>
+        {error && <div className="error-banner" role="alert">{error}</div>}
+        {result ? <div className="table-scroll"><table className="complex-table"><thead><tr><th>ЖК</th><th>Цена за м²</th><th>Расчёт</th><th>Остаток бюджета</th></tr></thead><tbody>
+          {result.results.map(row => <tr key={row.complex.id}>
+            <td><button className="text-link" onClick={() => onOpenComplex(row.complex)}>{row.complex.name}</button>{row.complex.id === result.cheapest_id && <small className="basis-hint">Минимальная стоимость</small>}</td>
+            <td>{perMeter(row.complex.price_rub_m2)}</td><td>{money(row.estimated_total_rub)}</td><td>{money(row.budget_difference_rub)}</td>
+          </tr>)}
+        </tbody></table></div> : <div className="empty-state">Выберите объекты и запустите сравнение.</div>}
+      </section>
+    </div>
+  </>
 }
 
 function MatcherPage() {
