@@ -1,4 +1,4 @@
-import type { Complex, PriceObservation, RecommendationResponse, Stats } from '../types/api'
+import type { CompareResponse, Complex, PriceObservation, RecommendationResponse, Stats } from '../types/api'
 
 const API_ROOT = '/api'
 
@@ -66,4 +66,12 @@ export function getRecommendations(query: RecommendationQuery) {
     if (value !== undefined && value !== '') params.set(key, String(value))
   })
   return request<RecommendationResponse>(`/recommendations?${params.toString()}`)
+}
+
+
+export function compareComplexes(query: { ids: number[]; budget_rub: number; area_sqm: number }) {
+  return request<CompareResponse>('/compare', {
+    method: 'POST',
+    body: JSON.stringify(query),
+  })
 }

@@ -1,7 +1,7 @@
 """Pydantic-схемы: описывают, в каком формате API отдаёт данные."""
 
 from datetime import date
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class PriceObservationOut(BaseModel):
@@ -78,3 +78,23 @@ class RecommendationResult(BaseModel):
     results: list[RecommendationOut]
     affordable_count: int
     message: str
+
+
+class CompareQuery(BaseModel):
+    ids: list[int] = Field(min_length=2, max_length=5)
+    budget_rub: int = Field(gt=0, le=10**12)
+    area_sqm: float = Field(gt=0, le=1000)
+
+    @field_validator("ids")
+    @classmethod
+    def validate_ids(cls, values: list[int]) -> list[int]:
+        if any(value <= 0 for value in values) or len(set(values)) != len(values):
+            raise ValueError("ID должны быть положительными и уникальными")
+        return values
+
+
+class CompareResult(BaseModel):
+    budget_rub: int
+    area_sqm: float
+    results: list[RecommendationOut]
+    cheapest_id: int
