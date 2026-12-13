@@ -1,249 +1,81 @@
 # NewBuild Intel
 
-**Full-stack приложение для исследования рынка новостроек и подбора жилых комплексов.**
+[![CI](https://github.com/Furasfast346/NewBuild/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Furasfast346/NewBuild/actions/workflows/ci.yml)
 
-Проект объединяет исследование рынка, программный подбор недвижимости (трек А) и бизнес-концепцию AI-инструмента для агентства (трек Б).
+A full-stack property research dashboard. Explore residential developments, compare price observations and estimate which properties fit a given budget and floor area.
 
-> Это демонстрационный MVP для тестового задания. Цены — исследовательский срез, а не публичная оферта и не подтверждение наличия конкретной квартиры.
+**Python · FastAPI · SQLAlchemy · React · TypeScript · Docker**
 
-## Что внутри
-
-| Раздел | Что можно сделать |
-|---|---|
-| Обзор рынка | Посмотреть медианные цены по трём городам и ключевые ориентиры |
-| Каталог ЖК | Искать проекты, фильтровать по городу, классу и формату, смотреть первоисточники |
-| Подбор недвижимости | Ввести бюджет и площадь, получить три варианта с расчётом стоимости |
-| AI для агентства | Изучить концепцию NewBuild Copilot и маркетинговые материалы |
-| Методика и качество | Узнать, как собраны данные и какие у исследования ограничения |
-| API Docs | Открыть Swagger и проверить REST-запросы |
-
-## Стек
-
-- **Backend:** Python 3.12, FastAPI, Pydantic.
-- **Database:** SQLite, SQLAlchemy 2.
-- **Frontend:** React 19, TypeScript, Vite, Recharts, Lucide.
-- **Запуск:** Docker, Docker Compose.
-- **Публикация демо:** Render Free через `render.yaml`.
-- **Проверки:** pytest и GitHub Actions.
-
-Почему такой выбор: FastAPI отвечает за API и отдаёт собранный React-интерфейс на том же домене. SQLite хранит небольшой каталог и историю цен без отдельного сервера БД. React + TypeScript дают компонентный frontend и проверку типов. Микросервисы, Redis и PostgreSQL для 15 объектов здесь не нужны.
-
-## Архитектура простыми словами
-
-```text
-Браузер пользователя
-        │
-        ▼
-React + TypeScript (frontend)
-        │  HTTP / JSON: /api/...
-        ▼
-FastAPI (backend)
-        │
-        ├── API-маршруты и проверка входных параметров
-        ├── бизнес-логика: фильтрация, аналитика, подбор
-        └── SQLAlchemy ORM
-                │
-                ▼
-          SQLite database
-                │
-                ├── residential_complexes
-                └── price_observations
-```
-
-В production React собирается Vite в обычные статические файлы. FastAPI раздаёт эти файлы и API с одного адреса. Благодаря этому не нужно отдельно настраивать CORS или оплачивать два хостинга.
-
-### Почему в базе две основные таблицы
-
-`residential_complexes` хранит сведения, которые описывают сам проект: город, название, застройщик, район, класс, формат, срок сдачи и ссылки на карточки.
-
-`price_observations` хранит ценовые наблюдения: цену за м², дату, URL и описание метода расчёта. Один ЖК может иметь несколько таких записей. Поэтому обновление цены не требует создавать дубликат самого ЖК, а старая цена остаётся в истории.
-
-В текущем наборе у каждого проекта одно ценовое наблюдение. При запуске пустая SQLite автоматически заполняется из `data/complexes.csv`.
-
-## Структура проекта
-
-```text
-NewBuild_Intel_Fullstack/
-├── backend/
-│   ├── app/
-│   │   ├── main.py          # FastAPI: маршруты, health-check, раздача frontend
-│   │   ├── config.py        # переменные окружения и пути
-│   │   ├── database.py      # подключение к SQLite и сессии
-│   │   ├── models.py        # две SQLAlchemy-модели таблиц
-│   │   ├── schemas.py       # форматы запросов и ответов API
-│   │   ├── seed.py          # проверка CSV и первичный импорт
-│   │   └── services.py      # фильтры, аналитика и алгоритм подбора
-│   ├── tests/               # интеграционные тесты API и импорта
-│   ├── requirements.txt
-│   └── requirements-dev.txt
-├── frontend/
-│   ├── src/
-│   │   ├── App.tsx          # страницы и компоненты интерфейса
-│   │   ├── styles.css       # оформление и адаптивная сетка
-│   │   ├── lib/api.ts       # вызовы backend API
-│   │   └── types/api.ts     # TypeScript-типы ответов API
-│   ├── package.json
-│   └── vite.config.ts       # локальный dev-сервер и прокси /api
-├── data/
-│   └── complexes.csv        # единый исходный каталог 15 ЖК
-├── docs/                    # исследование, методика, оба трека и работа с ИИ
-├── Dockerfile               # сборка React + запуск FastAPI в одном образе
-├── docker-compose.yml       # локальный запуск и сохранение SQLite в volume
-├── render.yaml              # конфигурация бесплатного демо на Render
-└── .github/workflows/ci.yml # автоматические тесты при push / pull request
-```
-
-## Быстрый запуск — Docker Compose
-
-Это основной и самый простой способ запустить проект целиком. Нужны установленный Docker Engine и Docker Compose.
-
-Из корневой папки проекта:
+## Try it
 
 ```bash
 docker compose up --build
 ```
 
-Затем откройте:
+Open [the dashboard](http://localhost:8000) or [Swagger](http://localhost:8000/api/docs). An empty database is populated with the bundled research catalog automatically.
 
-- Приложение: http://localhost:8000
-- Swagger UI: http://localhost:8000/api/docs
-- ReDoc: http://localhost:8000/api/redoc
-- Проверка backend и SQLite: http://localhost:8000/api/health
+Start with the market overview, filter the catalog, then use the recommendation or comparison page to explore properties within your budget.
 
-Остановить приложение: `Ctrl+C`. Удалить только контейнер, сохранив SQLite: `docker compose down`. Удалить также базу: `docker compose down -v`.
+## Features
 
-SQLite хранится в Docker volume `newbuild_sqlite`, поэтому обычное пересоздание контейнера не удаляет локальную базу.
+| Area | Functionality |
+| --- | --- |
+| Market overview | Median prices and charts across three cities |
+| Catalog | Search, filters, source links and price history |
+| Recommendations | Estimated property cost and budget fit |
+| Comparison | Compare 2–5 developments at the same floor area |
+| Export | Download source-linked catalog as CSV |
 
-## Запуск без Docker — для разработки
+The dataset contains 15 developments and represents a research snapshot dated November 12, 2026, not current listing availability or an offer.
 
-Нужны Python 3.12+, Node.js 22+ и npm.
+## Architecture
 
-### 1. Backend
-
-В первом терминале из корня проекта:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r backend/requirements-dev.txt
-PYTHONPATH=backend uvicorn app.main:app --app-dir backend --reload --port 8000
+```mermaid
+flowchart LR
+    U[Browser] --> R[React and TypeScript]
+    R --> F[FastAPI]
+    F --> B[Catalog and recommendation logic]
+    B --> S[(SQLite)]
+    C[Research CSV] --> I[Validated seed import]
+    I --> S
 ```
 
-Backend будет доступен на `http://127.0.0.1:8000`.
+Property records and price observations are separate tables, so new observations need not duplicate the development record. The final Docker image serves the compiled React application and API from one origin.
 
-### 2. Frontend
+## API
 
-Во втором терминале:
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | /api/complexes | Filter the catalog |
+| GET | /api/complexes/{id} | Property details |
+| GET | /api/complexes/{id}/prices | Price observations |
+| GET | /api/stats | Summary statistics |
+| GET | /api/analytics/prices | Chart data |
+| GET | /api/recommendations | Budget-based shortlist |
+| POST | /api/compare | Compare selected properties |
+| GET | /api/export/complexes.csv | Export catalog |
+| GET | /api/health | Backend and database check |
+
+## Verification
 
 ```bash
+pip install -r backend/requirements-dev.txt
+PYTHONPATH=backend python -m pytest backend/tests
 cd frontend
 npm install
-npm run dev
-```
-
-Откройте `http://localhost:5173`. Vite автоматически перенаправляет все запросы `/api` на локальный FastAPI `http://127.0.0.1:8000`.
-
-Чтобы собрать frontend для production:
-
-```bash
-cd frontend
 npm run build
 ```
 
-После сборки FastAPI сможет раздавать frontend из `frontend/dist`.
+CI tests backend behavior, compiles the frontend, builds the complete Docker image and checks the served React assets and comparison API over HTTP.
 
-## REST API
+## Further reading
 
-| Метод | Endpoint | Назначение |
-|---|---|---|
-| GET | `/api/health` | Проверка backend и соединения с SQLite |
-| GET | `/api/complexes` | Каталог; фильтры `city`, `class_name`, `property_format`, `search`, `sort_by` |
-| GET | `/api/complexes/{id}` | Подробная карточка ЖК |
-| GET | `/api/complexes/{id}/prices` | История ценовых наблюдений этого ЖК |
-| GET | `/api/stats` | Количество объектов и статистика по городам |
-| GET | `/api/analytics/prices` | Данные для графиков |
-| GET | `/api/recommendations` | Подбор по городу, бюджету, площади и фильтрам |
-| GET | `/api/export/complexes.csv` | Экспорт каталога с источниками в CSV |
+- [Research and development guide (RU)](docs/project-guide-ru.md)
+- [Data methodology](docs/methodology.md)
+- [Market research](docs/market_report.md)
+- [Property comparison](docs/comparison.md)
+- [Deployment configuration](render.yaml)
 
-Пример запроса на подбор:
+## Trade-offs
 
-```bash
-curl "http://localhost:8000/api/recommendations?city=Москва&budget_rub=60000000&area_sqm=50&limit=3"
-```
-
-Пример ответа содержит ориентировочную стоимость, остаток/превышение бюджета и исходный объект с источником цены.
-
-## Как работает подбор
-
-Для каждого проекта backend берёт последнее актуальное ценовое наблюдение и считает:
-
-`ориентировочная стоимость = цена за м² × желаемая площадь`.
-
-Сначала выводятся подходящие по бюджету проекты. Если их меньше трёх, к ним добавляются ближайшие варианты выше бюджета. Такие варианты отдельно помечаются `within_budget: false`.
-
-Расчёт не подтверждает, что застройщик действительно продаёт квартиру именно такой площади по указанной цене. Это инструмент первичного сравнения, а не система бронирования.
-
-## Тестирование
-
-В активированном виртуальном окружении:
-
-```bash
-PYTHONPATH=backend pytest -q backend/tests
-```
-
-Тесты проверяют:
-
-- запуск API и доступность SQLite;
-- наличие 15 ЖК в трёх городах;
-- поиск и фильтрацию;
-- карточку объекта и историю цен;
-- статистику по городам;
-- расчёт стоимости, сортировку подходящих вариантов и отметку превышения бюджета;
-- проверку некорректного ввода;
-- CSV-экспорт;
-- отказ импорта при несогласованной цене или отсутствующем источнике.
-
-GitHub Actions запускает backend-тесты и сборку TypeScript frontend при push и pull request.
-
-## Публикация демо на бесплатном Render
-
-В корне есть `render.yaml`. После загрузки репозитория на GitHub:
-
-1. Создайте аккаунт на Render и подключите GitHub.
-2. В Render выберите **New → Blueprint**.
-3. Выберите репозиторий с `render.yaml`.
-4. Проверьте конфигурацию `newbuild-intel-demo` и нажмите Apply.
-5. После успешного deploy откройте адрес вида `https://newbuild-intel-demo.onrender.com`.
-
-### Важное ограничение бесплатного тарифа
-
-У Render Free файловая система временная: локальные файлы, в том числе SQLite, сбрасываются при перезапуске, redeploy и засыпании сервиса. Поэтому демо настроено так, чтобы при каждом старте пустая SQLite автоматически восстанавливалась из CSV, который включён в Docker-образ. В приложении нет редактирования каталога и пользовательских записей, поэтому это приемлемо для публичной демонстрации.
-
-Это **не постоянное хранилище**. Бесплатный сервис также засыпает после 15 минут без входящих запросов, а первый запрос после сна может ждать около минуты. Эти ограничения описаны в официальной документации Render: https://render.com/docs/free.
-
-Для долговременного хранения SQLite на Render понадобится платный persistent disk. Для тестового задания это не оправдано. Если позднее появятся пользовательские кабинеты, заявки или изменения каталога, нужно будет выбрать постоянное хранилище и настроить резервное копирование.
-
-## Работа с данными и ИИ
-
-- Источник истины для исходного каталога — `data/complexes.csv`.
-- При первом старте backend создаёт таблицы SQLite и импортирует данные.
-- Импорт проверяет обязательные поля, HTTP(S)-ссылки, дубликаты и арифметику конкретного лота.
-- Расчёты, фильтрация и ранжирование выполняются обычным Python-кодом.
-- Внешняя LLM в приложение не подключена. Интеграция AI-помощника описана в бизнес-треке и не выдаётся за уже работающую функцию.
-
-Дополнительная документация:
-
-- `docs/market_report.md` — исследование рынка;
-- `docs/methodology.md` — методика и ограничения данных;
-- `docs/business_track.md` — трек Б, концепция NewBuild Copilot;
-- `docs/marketing_posts.md` — три маркетинговых материала;
-- `docs/ai_worklog.md` — промпты, найденная ошибка ИИ и личные поля для заполнения;
-- `docs/verification.md` — что проверено фактически и что требует локальной сборки;
-- `docs/interview_guide.md` — простое объяснение проекта для Zoom.
-
-Перед отправкой тестового задания вручную проверьте текущие цены по исходным ссылкам и заполните личные поля журнала ИИ. Каталог отражает срез на 12 ноября 2026 года.
-
-
-## Интеграционная проверка
-
-В CI дополнительно собирается финальный Docker-образ. Smoke test проверяет, что React-страница и скомпилированные assets доступны, каталог загружен, а API сравнения возвращает правильные расчёты. Это проверка собранного приложения по HTTP, не браузерный end-to-end тест.
+The catalog is a small research dataset, so SQLite and a single application are sufficient. Recommendations use deterministic calculations, not an LLM. The proposed AI assistant in the research documents is a concept, not a deployed feature. Estimates must not be treated as live quotes.
