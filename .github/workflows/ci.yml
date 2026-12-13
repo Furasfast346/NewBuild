@@ -24,3 +24,18 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npm run build
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start full-stack image
+        run: |
+          docker build -t newbuild:ci .
+          docker run -d --name newbuild-ci -p 127.0.0.1:18000:8000 newbuild:ci
+          trap 'docker logs newbuild-ci; docker rm -f newbuild-ci' EXIT
+          for i in $(seq 1 45); do
+            curl -fsS http://127.0.0.1:18000/api/health && break
+            sleep 1
+          done
+          python scripts/smoke.py
